@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use Illuminate\Foundation\Auth\SendsPasswordResetEmails;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 use Throwable;
 
@@ -27,7 +26,7 @@ class ForgotPasswordController extends Controller
     }
 
     /**
-     * Registra un log corto en stderr (Vercel Logs) si falla el envío del correo de recuperación.
+     * Temporal: muestra el error directamente en pantalla para depurar el 500 en Vercel.
      */
     public function sendResetLinkEmail(Request $request)
     {
@@ -36,8 +35,11 @@ class ForgotPasswordController extends Controller
         } catch (ValidationException $e) {
             throw $e;
         } catch (Throwable $e) {
-            Log::error('[PASSWORD_RESET_ERROR] ' . get_class($e) . ': ' . $e->getMessage() . ' (' . basename($e->getFile()) . ':' . $e->getLine() . ')');
-            throw $e;
+            return response(
+                get_class($e) . ': ' . $e->getMessage() . "\nEn: " . $e->getFile() . ':' . $e->getLine(),
+                500,
+                ['Content-Type' => 'text/plain; charset=UTF-8']
+            );
         }
     }
 }
